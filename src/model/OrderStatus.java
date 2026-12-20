@@ -1,4 +1,8 @@
 package model;
 
-public class OrderStatus {
+public enum OrderStatus {
+    QUEUED,
+    PREPARING,
+    COMPLETED,
+    CANCELLED
 }
