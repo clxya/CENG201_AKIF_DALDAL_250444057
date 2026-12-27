@@ -21,7 +21,7 @@ public class KitchenFrame extends JFrame {
     private Runnable onStateChanged;
 
     private final DefaultTableModel queueModel = new DefaultTableModel(
-            new Object[]{"Order ID", "Masa", "Durum", "Tutar"}, 0
+            new Object[]{"Order ID", "Table", "Status", "Total"}, 0
     );
     private final JTable queueTable = new JTable(queueModel);
     private final JTextArea detailArea = new JTextArea();
@@ -29,7 +29,8 @@ public class KitchenFrame extends JFrame {
     public KitchenFrame(OrderManager manager) {
         this.manager = manager;
 
-        setTitle("Mutfak Ekranı (FIFO Queue)");
+        //setting size of the window
+        setTitle("Kitchen Window (FIFO Queue)");
         setSize(820, 480);
         setLayout(new BorderLayout(10, 10));
 
@@ -43,11 +44,12 @@ public class KitchenFrame extends JFrame {
         );
         splitPane.setDividerLocation(460);
 
+        //creating buttons
         JPanel bottomBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        JButton completeBtn = new JButton("Sıradakini Tamamla (Dequeue)");
-        JButton cancelBtn = new JButton("Seçiliyi İptal Et");
-        JButton undoBtn = new JButton("Geri Al (Undo)");
-        JButton sortReportBtn = new JButton("Tutar Raporu (Merge Sort)");
+        JButton completeBtn = new JButton("Finish next (Dequeue)");
+        JButton cancelBtn = new JButton("Cancel");
+        JButton undoBtn = new JButton(" Undo");
+        JButton sortReportBtn = new JButton("Total Amount (Merge Sort)");
 
         bottomBar.add(completeBtn);
         bottomBar.add(cancelBtn);
@@ -59,31 +61,33 @@ public class KitchenFrame extends JFrame {
 
         queueTable.getSelectionModel().addListSelectionListener(e -> showSelectedOrderDetail());
 
+        //the "complete" button completes the next order
         completeBtn.addActionListener(e -> {
             Order completed = manager.completeNextOrder();
             if (completed == null) {
-                JOptionPane.showMessageDialog(this, "Mutfak kuyruğu boş.");
+                JOptionPane.showMessageDialog(this, "Kitchen Queue EMpty");
                 return;
             }
-            detailArea.setText("Tamamlandı: Sipariş #" + completed.getOrderId() + "\n");
+            detailArea.setText(" Order #" + completed.getOrderId() + "Done." +"\n");
             notifyChanged();
         });
 
+        //canlcel button
         cancelBtn.addActionListener(e -> {
             int row = queueTable.getSelectedRow();
             if (row < 0) {
-                JOptionPane.showMessageDialog(this, "İptal için kuyruktan sipariş seç.");
+                JOptionPane.showMessageDialog(this, "Select an Order to cancel it");
                 return;
             }
             int orderId = (int) queueModel.getValueAt(row, 0);
             boolean ok = manager.cancelQueuedOrder(orderId);
-            JOptionPane.showMessageDialog(this, ok ? "İptal edildi." : "İptal edilemedi.");
+            JOptionPane.showMessageDialog(this, ok ? "Order Cancelled." : "Order Couldnt be Cancelled.");
             notifyChanged();
         });
-
+        // undo button
         undoBtn.addActionListener(e -> {
             String msg = manager.undoLastAction();
-            JOptionPane.showMessageDialog(this, msg != null ? msg : "Geri alınacak işlem yok.");
+            JOptionPane.showMessageDialog(this, msg != null ? msg : "There is nothing to undo");
             notifyChanged();
         });
 
@@ -125,25 +129,27 @@ public class KitchenFrame extends JFrame {
 
         }
         StringBuilder sb = new StringBuilder();
-        sb.append("Sipariş #").append(target.getOrderId())
-                .append(" | Masa ").append(target.getTableNumber()).append("\n\n");
+        sb.append("Order #").append(target.getOrderId())
+                .append(" | Table ").append(target.getTableNumber()).append("\n\n");
         for (OrderItem item : target.getItems()) {
             sb.append("- ").append(item.getMenuItem().getName())
                     .append(" x").append(item.getQuantity())
                     .append(" = ").append(item.getTotal()).append(" TL\n");
         }
-        sb.append("\nToplam: ").append(target.getTotalAmount()).append(" TL");
+        sb.append("\nTotal: ").append(target.getTotalAmount()).append(" TL");
         detailArea.setText(sb.toString());
     }
 
+
+    //sorted show using merge sort on ordersorter
     private void showSortedReport() {
         Order[] sorted = manager.getOrdersSortedByAmountDesc();
-        StringBuilder sb = new StringBuilder("=== TUTARA GÖRE SIRALI (MERGE SORT) ===\n");
+        StringBuilder sb = new StringBuilder("=== (MERGE SORT) ===\n");
         for (Order o : sorted) {
             sb.append("#").append(o.getOrderId())
-                    .append(" | Masa ").append(o.getTableNumber())
+                    .append(" | Table ").append(o.getTableNumber())
                     .append(" | ").append(o.getStatus())
-                    .append(" | ").append(o.getTotalAmount()).append(" TL\n");
+                    .append(" | ").append(o.getTotalAmount()).append(" $\n");
         }
         detailArea.setText(sb.toString());
     }

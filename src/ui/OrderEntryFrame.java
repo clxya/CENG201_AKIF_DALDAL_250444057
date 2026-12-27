@@ -26,10 +26,10 @@ public class OrderEntryFrame extends JFrame {
     private final Runnable onOrdersChanged;
 
     private final DefaultTableModel menuModel = new DefaultTableModel(
-            new Object[]{"ID", "Ürün", "Fiyat"}, 0
+            new Object[]{"ID", "İtem", "price"}, 0
     );
     private final DefaultTableModel cartModel = new DefaultTableModel(
-            new Object[]{"ID", "Ürün", "Adet", "Ara Toplam"}, 0
+            new Object[]{"ID", "Item", "Units", "Price"}, 0
     );
 
     private final List<OrderItem> cartItems = new ArrayList<>();
@@ -38,24 +38,27 @@ public class OrderEntryFrame extends JFrame {
     private final JTextField tableField = new JTextField("1", 5);
     private final JSpinner qtySpinner = new JSpinner(new SpinnerNumberModel(1, 1, 50, 1));
 
+
+    //the window for the ordering screen
     public OrderEntryFrame(OrderManager manager, Runnable onOrdersChanged) {
         this.manager =manager;
         this.onOrdersChanged = onOrdersChanged;
 
-        setTitle("Garson - Sipariş Verme Ekranı ");
+        //setting up the window
+        setTitle("Waiter - Ordering Screen ");
         setSize(820, 480);
         setLayout(new BorderLayout(10, 10));
 
         JPanel topBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        topBar.add(new JLabel("Masa No:"));
+        topBar.add(new JLabel("table Number:"));
         topBar.add(tableField);
-        topBar.add(new JLabel("Adet:"));
+        topBar.add(new JLabel("Units:"));
 
         topBar.add(qtySpinner);
 
 
-        JButton addToCartBtn = new JButton("Sepete Ekle");
-        JButton removeFromCartBtn = new JButton("Sepetten Çıkar");
+        JButton addToCartBtn = new JButton("add to cart");
+        JButton removeFromCartBtn = new JButton("remove from cart");
         topBar.add(addToCartBtn);
         topBar.add(removeFromCartBtn);
 
@@ -65,13 +68,15 @@ public class OrderEntryFrame extends JFrame {
         tablesPanel.add(new JScrollPane(cartTable));
 
         JPanel bottomBar = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton sendOrderBtn = new JButton("Siparişi Mutfaka Gönder");
+        JButton sendOrderBtn = new JButton("Send to kitchen");
         bottomBar.add(sendOrderBtn);
 
         add(topBar, BorderLayout.NORTH);
         add(tablesPanel, BorderLayout.CENTER);
         add(bottomBar, BorderLayout.SOUTH);
 
+
+        //connect action events to the buttons
         addToCartBtn.addActionListener(e -> addSelectedMenuToCart());
         removeFromCartBtn.addActionListener(e -> removeSelectedCartItem());
         sendOrderBtn.addActionListener(e -> submitOrder());
@@ -88,10 +93,11 @@ public class OrderEntryFrame extends JFrame {
 
     }
 
+    //action event
     private void addSelectedMenuToCart() {
         int row =menuTable.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Önce menüden bir ürün seç.");
+            JOptionPane.showMessageDialog(this, "Select a item first");
             return;
         }
         int menuId = (int) menuModel.getValueAt(row, 0);
@@ -112,7 +118,7 @@ public class OrderEntryFrame extends JFrame {
                 selected.getId(), selected.getName(), qty, orderItem.getTotal()
         });
     }
-
+    //action event
     private void removeSelectedCartItem() {
         int row = cartTable.getSelectedRow();
         if (row < 0) {
@@ -122,7 +128,7 @@ public class OrderEntryFrame extends JFrame {
         cartModel.removeRow(row);
 
     }
-
+    //action event
     private void submitOrder() {
         try {
             int tableNo = Integer.parseInt(tableField.getText().trim());
@@ -132,9 +138,9 @@ public class OrderEntryFrame extends JFrame {
             if (onOrdersChanged != null) {
                 onOrdersChanged.run();
             }
-            JOptionPane.showMessageDialog(this, "Sipariş #" + created.getOrderId() + " mutfağa düştü.");
+            JOptionPane.showMessageDialog(this, "Order #" + created.getOrderId() + " Sent To Kitchen.");
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Geçerli bir masa numarası gir.");
+            JOptionPane.showMessageDialog(this, "Enter a existing table number.");
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
