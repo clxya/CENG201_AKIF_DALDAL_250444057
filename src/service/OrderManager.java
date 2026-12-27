@@ -106,4 +106,10 @@ public class OrderManager {
         OrderSorter.mergeSort(arr, Comparator.comparingDouble(Order::getTotalAmount).reversed());
         return arr;
     }
+
+    public List<Order> getAllOrders() {
+        return new ArrayList<>(allOrders);
+    }
+
+
 }
